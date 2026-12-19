@@ -163,8 +163,9 @@ var loader = form.querySelector('.loader-form');
     };
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', 'https://webhook.avalianonline.com.ar/webhook/get_data');
+    xhr.open('POST', 'https://cezgrrffxsjieqtfwove.supabase.co/functions/v1/submit-lead');
     xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('apikey', 'sb_publishable_LSqvsqO_xGZdeLTUVzGpYw_P_6JuWRn');
 
     xhr.onload = function () {
         if (xhr.status === 200 || xhr.status === 201) {

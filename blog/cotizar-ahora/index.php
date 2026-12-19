@@ -1,7 +1,7 @@
 
 <?php 
 
-require '../contador.php';
+require __DIR__ . '/../../contador.php';
 
 $contador = new contador();
 

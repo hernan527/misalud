@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.firebaserc
+firebase.json
+FETCH_HEAD
+.httacces
+docker-compose.yml
+Dockerfile
+deploy/*
+!deploy/nginx.conf
+php_code
+nginx.conf
+index.view copy*.php
+planes.planes.json
+planes.clinicas.json

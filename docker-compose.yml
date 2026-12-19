@@ -1,16 +1,55 @@
-version: "3.9"
-services:
-   nginx:
-     build: ./nginx/
-     ports:
-       - 80:80
-  
-     volumes:
-         - ./php_code/:/var/www/html/
+# Stack "plandesalud" — saludok.com.ar
+# Build:  docker build -f deploy/Dockerfile.nginx -t plandesalud-web:latest . && docker build -f deploy/Dockerfile.php -t plandesalud-php:latest .
+# Deploy: Portainer → stack plandesalud → pegar este archivo → Deploy/Update
+version: "3.8"
 
-   php:
-     build: ./php_code/
-     expose:
-       - 9000
-     volumes:
-        - ./php_code/:/var/www/html/
+services:
+  web:
+    image: plandesalud-web:latest
+    networks:
+      - network_public
+      - internal
+    deploy:
+      replicas: 1
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.plandesalud.rule=Host(`saludok.com.ar`) || Host(`www.saludok.com.ar`)
+        - traefik.http.routers.plandesalud.entrypoints=websecure
+        - traefik.http.routers.plandesalud.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.plandesalud.priority=1
+        - traefik.http.services.plandesalud.loadbalancer.server.port=80
+        - traefik.http.services.plandesalud.loadbalancer.passHostHeader=true
+
+  php:
+    image: plandesalud-php:latest
+    environment:
+      - WAHA_URL=http://waha2_waha:3000
+      - WAHA_API_KEY=${WAHA_API_KEY}   # definir en Portainer → stack → Environment variables
+      - WAHA_SESSION=default
+    networks:
+      - network_public
+      - internal
+    deploy:
+      replicas: 1
+
+  mysql:
+    image: mariadb:11.4
+    environment:
+      - MARIADB_ROOT_PASSWORD=e77882c779cad7123fe1dc584afe3d7d
+      - MARIADB_DATABASE=contador_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - /root/broker6/plandesalud-github.io/deploy/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - internal
+    deploy:
+      replicas: 1
+
+volumes:
+  mysql_data:
+
+networks:
+  network_public:
+    external: true
+  internal:
+    driver: overlay

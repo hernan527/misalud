@@ -69,3 +69,7 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# credenciales SMTP de los formularios
+config.php
+lib/

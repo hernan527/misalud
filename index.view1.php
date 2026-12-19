@@ -1506,7 +1506,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <!-- <a href="https://api.whatsapp.com/send?phone=5491124985882&text=Hola,%20necesito%20ayuda%20para%20elegir%20mi%20plan%20de%20salud." class="whatsapp-float" target="_blank">
         <img src="./assets/formularios/formulario-whatsapp/icone-whatsapp.svg" style="width: 40px; filter: invert(0);">
     </a> -->
-<script src="./assets/js/funciones.js?ver=1.0.2"></script>
+<script src="./assets/js/funciones.js?ver=1.0.3"></script>
 
 <div class="whatsapp-container">
 
