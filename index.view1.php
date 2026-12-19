@@ -696,6 +696,18 @@ In your html page, add the snippet and call gtag_report_conversion when someone 
 }
 </style>
 
+    <script>
+    // Multimarca puede incluir el SDK al cerrar el encabezado.
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!['saludok.com.ar', 'www.saludok.com.ar'].includes(location.hostname)) return;
+        if (window.openpartner || document.querySelector('script[src="/op.js"], script[src^="/op.js?"]')) return;
+        const sdk = document.createElement('script');
+        sdk.src = '/op.js?v=prepagas-1';
+        sdk.dataset.apiUrl = '/tracking';
+        sdk.async = true;
+        document.head.appendChild(sdk);
+    }, {once: true});
+    </script>
 </head>
 
 <body class="page-template page-template-page-simulador page-template-page-simulador-php page page-id-16">
@@ -1506,7 +1518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <!-- <a href="https://api.whatsapp.com/send?phone=5491124985882&text=Hola,%20necesito%20ayuda%20para%20elegir%20mi%20plan%20de%20salud." class="whatsapp-float" target="_blank">
         <img src="./assets/formularios/formulario-whatsapp/icone-whatsapp.svg" style="width: 40px; filter: invert(0);">
     </a> -->
-<script src="./assets/js/funciones.js?ver=1.0.3"></script>
+<script src="./assets/js/funciones.js?ver=1.0.4"></script>
 
 <div class="whatsapp-container">
 

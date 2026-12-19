@@ -81,6 +81,32 @@ function cambiarValor(valor) {
     2. ENVÍO DE FORMULARIOS (MEJORADO PARA FIREFOX)
    ========================================================================== */
 
+async function enviarConsultaSalud(datos) {
+    const sdk = window.openpartner;
+    let referencia;
+    try {
+        const cref = sdk?.getReferral?.();
+        if (cref && window.crypto?.randomUUID) {
+            referencia = {cref, userId: window.crypto.randomUUID()};
+        }
+    } catch { /* El cotizador funciona aun sin seguimiento. */ }
+
+    const respuesta = await fetch('https://cezgrrffxsjieqtfwove.supabase.co/functions/v1/submit-lead', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', apikey: 'sb_publishable_LSqvsqO_xGZdeLTUVzGpYw_P_6JuWRn'},
+        body: JSON.stringify({...datos, ...referencia})
+    });
+    if (!respuesta.ok) throw new Error('Consulta rechazada');
+    const resultado = await respuesta.json().catch(() => null);
+    if (resultado?.error || resultado?.success === false || resultado?.ok === false) {
+        throw new Error('Consulta rechazada');
+    }
+    if (referencia) {
+        // Un fallo de seguimiento no debe provocar un segundo envio del formulario.
+        Promise.resolve().then(() => sdk.identify(referencia.userId)).catch(() => {});
+    }
+}
+
 function finalizarWhatsapp(formClass) {
     // Verificar que el formulario exista
     var form = document.querySelector(formClass);
@@ -102,16 +128,7 @@ function finalizarWhatsapp(formClass) {
         'formulario': 'whatsapp'
     };
     
-    // CORRECCIÓN: Usar fetch API que es más moderna y compatible
-    fetch('https://webhook.avalianonline.com.ar/webhook/get_data', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(datawhook)
-    })
-    .then(response => {
-        if (response.ok) {
+    enviarConsultaSalud(datawhook).then(() => {
             boton.value = '¡ENVÍO EXITOSO!';
             if (loader) loader.style.display = 'none';
             if (form.reset) form.reset();
@@ -122,11 +139,7 @@ function finalizarWhatsapp(formClass) {
             setTimeout(function() {
                 window.location.href = '/gracias';
             }, 3000);
-        } else {
-            throw new Error('Error en la respuesta');
-        }
-    })
-    .catch(error => {
+    }, error => {
         console.error('Error:', error);
         alert('Error de conexión. Por favor verifique su internet.');
         boton.disabled = false;
@@ -162,15 +175,7 @@ var loader = form.querySelector('.loader-form');
         'formulario':'completo'
     };
 
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', 'https://cezgrrffxsjieqtfwove.supabase.co/functions/v1/submit-lead');
-    xhr.setRequestHeader('Content-Type', 'application/json');
-    xhr.setRequestHeader('apikey', 'sb_publishable_LSqvsqO_xGZdeLTUVzGpYw_P_6JuWRn');
-
-    xhr.onload = function () {
-        if (xhr.status === 200 || xhr.status === 201) {
-            console.log('Éxito en el servidor');
-
+    enviarConsultaSalud(datawh).then(() => {
             // 2. Feedback de éxito en el botón
             if (boton) {
                 boton.value = '¡COTIZACIÓN ENVIADA!';
@@ -207,24 +212,14 @@ var loader = form.querySelector('.loader-form');
     window.location.href = '/gracias';
 }, 3000);
 
-        } else {
-            // Manejo de error
-            alert('Hubo un error en el servidor.');
-            if (boton) {
-                boton.disabled = false;
-                boton.value = "VER PRECIOS Y COMPARAR";
-            }
-            if (loader) loader.style.display = 'none';
+    }, () => {
+        alert('No pudimos enviar tu consulta. Volvé a intentar.');
+        if (boton) {
+            boton.disabled = false;
+            boton.value = 'VER PRECIOS Y COMPARAR';
         }
-    };
-
-    xhr.onerror = function () {
-        alert('Error de conexión');
-        if (boton) boton.disabled = false;
         if (loader) loader.style.display = 'none';
-    };
-
-    xhr.send(JSON.stringify(datawh));
+    });
 }
 
 // FUNCIÓN SEPARADA PARA ENVIAR CONVERSIÓN DE FORMULARIO
