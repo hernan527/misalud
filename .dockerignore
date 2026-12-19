@@ -14,3 +14,5 @@ nginx.conf
 index.view copy*.php
 planes.planes.json
 planes.clinicas.json
+
+supabase/

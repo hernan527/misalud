@@ -700,7 +700,7 @@ In your html page, add the snippet and call gtag_report_conversion when someone 
     // Multimarca puede incluir el SDK al cerrar el encabezado.
     document.addEventListener('DOMContentLoaded', function () {
         if (!['saludok.com.ar', 'www.saludok.com.ar'].includes(location.hostname)) return;
-        if (window.openpartner || document.querySelector('script[src="/op.js"], script[src^="/op.js?"]')) return;
+        if (document.querySelector('script[src="/op.js"], script[src^="/op.js?"]')) return;
         const sdk = document.createElement('script');
         sdk.src = '/op.js?v=prepagas-1';
         sdk.dataset.apiUrl = '/tracking';
