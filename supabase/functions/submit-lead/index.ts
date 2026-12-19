@@ -105,32 +105,6 @@ Deno.serve(async (request) => {
     }, fallo);
     await response.body?.cancel().catch(() => {});
     if (fallo) return reply(502, "No se pudo confirmar el envío.");
-    // El contacto ya fue aceptado. Nunca reenviar el formulario por un fallo de atribución.
-    if (typeof lead.cref === "string" && lead.cref) {
-      const key = Deno.env.get("REFERIDOS_SIGNUP_KEY")?.trim();
-      if (!key) {
-        log("registro_referido", { formulario, resultado: "sin_clave" }, true);
-      } else {
-        try {
-          const alta = await fetch("https://apigratificame.saludok.com.ar/api/team-requests/_signup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Signup-Key": key },
-            body: JSON.stringify({ cref: lead.cref }),
-            redirect: "error",
-            signal: AbortSignal.timeout(10000),
-          });
-          const registro = await alta.json().catch(() => null);
-          const resultado = registro?.outcome ?? "sin_confirmacion";
-          log("registro_referido", {
-            formulario, status: alta.status, resultado, repetido: registro?.replayed === true,
-          }, !alta.ok || resultado === "sin_confirmacion");
-        } catch {
-          log("registro_referido", { formulario, resultado: "error_conexion" }, true);
-        }
-      }
-    } else {
-      log("registro_referido", { formulario, resultado: "sin_referencia" });
-    }
     return reply(200);
   } catch (error) {
     const timeout = error instanceof Error &&

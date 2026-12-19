@@ -101,10 +101,15 @@ async function enviarConsultaSalud(datos) {
     if (resultado?.error || resultado?.success === false || resultado?.ok === false) {
         throw new Error('Consulta rechazada');
     }
-    if (referencia) {
-        // Un fallo de seguimiento no debe provocar un segundo envio del formulario.
-        Promise.resolve().then(() => sdk.identify(referencia.userId)).catch(() => {});
-    }
+    // El envío ya fue aceptado. El seguimiento no debe repetir la consulta.
+    try {
+        if (typeof sdk?.signup === 'function') {
+            const alta = await sdk.signup();
+            if (alta?.attributed === false) console.warn('Consulta sin atribución.');
+        } else if (referencia) {
+            await sdk.identify(referencia.userId);
+        }
+    } catch { console.warn('No se pudo confirmar el registro del referido.'); }
 }
 
 function finalizarWhatsapp(formClass) {
